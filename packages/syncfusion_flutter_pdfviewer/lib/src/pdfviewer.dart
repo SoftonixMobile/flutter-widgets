@@ -2285,8 +2285,15 @@ class SfPdfViewerState extends State<SfPdfViewer> with WidgetsBindingObserver {
           _performTextExtraction();
         }
       }
+      final Uint8List? flattenedBytes = await _renderDigitalSignatures();
+      // The widget can be disposed while the signatures are flattened in the
+      // background isolate. Stop here, so a native document is not opened
+      // that is never closed.
+      if (!mounted) {
+        return;
+      }
       final int pageCount = await _plugin.initializePdfRenderer(
-        await _renderDigitalSignatures() ?? _pdfBytes,
+        flattenedBytes ?? _pdfBytes,
       );
       _pdfViewerController._pageCount = pageCount;
       if (pageCount > 0) {
